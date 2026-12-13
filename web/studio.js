@@ -59,6 +59,7 @@ function refresh() {
 }
 query.oninput = refresh;
 for (const button of byId("filters").children) {
+  button.hidden = button.textContent !== "전체" && !scores.some(item => item.kind === button.textContent);
   button.onclick = () => {
     kind = button.textContent;
     for (const b of byId("filters").children) b.setAttribute("aria-pressed", String(b === button));
@@ -105,7 +106,8 @@ async function readPhoto(file) {
 }
 function busy(state) {
   for (const id of ["camera", "gallery", "removePhoto", "file", "copy"]) byId(id).disabled = state;
-  draft.querySelector(".primary").disabled = state;
+  draft.querySelector("button[type=submit]").disabled = state;
+  byId("mail").disabled = state;
 }
 for (const id of ["camera", "gallery"]) {
   byId(id).onchange = async event => {
@@ -140,6 +142,7 @@ function restore(data) {
   for (const name of ["title", "instrument", "text"]) fields[name].value = data[name];
 }
 function remember() {
+  if (byId("mailHelp").open) prepareMail();
   if (byId("export").open) byId("raw").value = serialize();
   fields.text.setCustomValidity("");
   try {
@@ -194,4 +197,43 @@ draft.onsubmit = event => {
   link.remove();
   setTimeout(() => URL.revokeObjectURL(link.href), 30000);
   statusLine.textContent = "다운로드 요청됨";
+};
+byId("recipient").textContent = requestRecipient;
+function prepareMail() {
+  const data = current();
+  const title = data.title.trim().replace(/[\r\n]+/g, " ") || "곡명 미정";
+  const subject = "[정간보 제작 요청] " + data.instrument + " · " + title;
+  const body = [
+    "안녕하세요. 아래 내용으로 정간보 제작을 요청합니다.", "",
+    "곡명: " + title, "악기: " + data.instrument,
+    "작성 시각: " + new Date().toISOString(), "",
+    data.text.trim() || "참고 사진을 확인해 주세요.",
+    ...(photo ? ["", "참고 사진 있음 (별도 첨부)"] : [])
+  ].join("\r\n");
+  byId("mailText").value = subject + "\r\n\r\n" + body;
+  return "mailto:" + requestRecipient + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+}
+byId("mailHelp").ontoggle = () => { if (byId("mailHelp").open) prepareMail(); };
+byId("mail").onclick = () => {
+  if (!fields.text.value.trim() && !fields.title.value.trim() && !photo) {
+    fields.text.setCustomValidity("곡명이나 요청 내용을 적거나 사진을 추가하세요.");
+    fields.text.reportValidity();
+    return;
+  }
+  const url = prepareMail();
+  if (url.length > 1800) {
+    byId("mailHelp").open = true;
+    statusLine.textContent = "요청이 깁니다. 전체 내용을 복사해서 메일에 붙여 넣어 주세요.";
+    return;
+  }
+  statusLine.textContent = photo ? "메일에 사진이나 저장한 JSON을 직접 첨부해 주세요." : "메일 앱에서 전송을 완료해 주세요.";
+  window.location.href = url;
+};
+byId("copyMail").onclick = async () => {
+  const box = byId("mailText");
+  box.select();
+  try {
+    await navigator.clipboard.writeText(box.value);
+    statusLine.textContent = "메일 요청 내용 복사됨";
+  } catch { statusLine.textContent = "선택된 요청 내용을 복사하세요."; }
 };

@@ -4,14 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>정간보 스튜디오 · 악보 서재</title>
-<link rel="stylesheet" href="web/style.css?v=photo1">
-<script defer src="web/catalog.js"></script>
-<script defer src="web/studio.js?v=photo1"></script>
+<link rel="stylesheet" href="web/style.css?v=requests1">
+<script defer src="web/catalog.js?v=books1"></script>
+<script defer src="web/contact.js?v=requests1"></script>
+<script defer src="web/studio.js?v=requests1"></script>
 </head>
 <body>
 <header><nav class="wrap">
 <a class="brand" href="#"><span aria-hidden="true">井</span>정간보 스튜디오</a>
-<a href="#library">악보 서재</a><a href="#about">기능 소개</a><a href="#input" class="primary">메모 작성</a>
+<a href="#library">악보 서재</a><a href="#about">기능 소개</a><a href="#input" class="primary">악보 요청</a>
 </nav></header>
 <main>
 <div class="hero"><div class="wrap">
@@ -31,6 +32,7 @@
 <section class="wrap" id="library">
 <div class="row"><h2>악보 모음 <span id="total" aria-live="polite"></span></h2>
 <label class="search"><svg viewBox="0 0 24 24" width="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="query" type="search" placeholder="곡명 검색" aria-label="곡명 검색"></label></div>
+<p><a href="reference/index.html" style="color:#126456;text-decoration:underline;font-weight:700">소금 교재 악보 자료실 · 전체 ZIP 받기 →</a></p>
 <div id="filters" class="row"><button aria-pressed="true">전체</button><button>단소</button><button>소금</button><button>합주</button></div>
 <div id="grid"></div>
 </section>
@@ -39,10 +41,10 @@
 <article><h3>독주와 합주</h3>데스크톱에서는 정간마다 음과 숨표를 편집하고, 여러 파트를 공통 가사에 맞춰 나란히 배치할 수 있습니다.</article>
 <article><h3>악보 초안 작성</h3>율명과 가사, 수정할 내용을 적어 파일로 저장하세요. 나중에 데스크톱에서 열어 채보할 때 참고할 수 있습니다.</article></div></section>
 <section class="wrap input" id="input">
-<div><h2>새 악보 메모</h2><p>정리되지 않은 생각도 그대로 적어 두세요.<br>줄바꿈과 공백을 유지해 저장합니다.</p>
+<div><h2>악보 제작 요청</h2><p>어떤 악보가 필요하신가요?<br>곡명, 악기, 원하는 음역이나 편곡 방향을 적어 주세요.</p>
 <p>파일을 데스크톱으로 옮긴 다음 이 화면에서 다시 열어 이어 쓸 수 있습니다.</p>
 <label class="open">저장한 JSON 열기<input type="file" id="file" accept=".json,application/json"></label></div>
-<form id="draft"><div class="row"><label>곡명<input name="title" maxlength="150" placeholder="제목 미정"></label><label>편성<select name="instrument"><option>미정</option><option>단소</option><option>소금</option><option>합주</option></select></label></div>
+<form id="draft"><div class="row"><label>곡명<input name="title" maxlength="150" placeholder="제목 미정"></label><label>편성<select name="instrument"><option>미정</option><option>단소</option><option>소금</option><option>대금</option><option>합주</option></select></label></div>
 <fieldset class="photo">
 <legend>악보 사진 한 장</legend>
 <div class="photo-actions">
@@ -56,8 +58,15 @@
 </div>
 <output id="photoStatus" aria-live="polite"></output>
 </fieldset>
-<label>악보 작성용 텍스트<textarea name="text" rows="5" placeholder="율명, 가사, 장단, 수정 요청 등을 자유롭게 입력하세요."></textarea></label>
-<div class="row"><output id="status" aria-live="polite"></output><button class="primary">will_be_checked.json 저장</button></div>
+<label>요청 내용<textarea name="text" rows="5" placeholder="율명, 가사, 장단, 수정 요청 등을 자유롭게 입력하세요."></textarea></label>
+<div class="photo-actions"><button type="submit">will_be_checked.json 저장</button>
+<button type="button" class="primary" id="mail">관리자에게 메일 보내기</button></div>
+<output id="status" aria-live="polite"></output>
+<p class="hint">메일 앱에서 내용을 확인하고 직접 보내세요. 사진과 JSON 파일은 자동 첨부되지 않습니다. 필요한 경우 먼저 저장한 파일을 메일에 첨부하세요.</p>
+<details id="mailHelp"><summary>메일 앱이 열리지 않을 때 · 요청 내용 복사</summary>
+<p>받는 사람　<span id="recipient"></span></p>
+<textarea id="mailText" rows="8" aria-label="메일 요청 내용" readonly></textarea>
+<button type="button" id="copyMail">요청 내용 복사</button></details>
 <p class="hint">사진과 메모가 JSON 한 파일에 담깁니다. 이 파일을 데스크톱으로 옮겨 ‘저장한 JSON 열기’를 선택하세요.</p>
 <details id="export"><summary>다운로드가 안 될 때 · JSON 직접 복사</summary>
 <textarea id="raw" readonly rows="8" aria-label="저장할 JSON"></textarea>
