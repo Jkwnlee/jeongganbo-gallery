@@ -69,7 +69,62 @@ refresh();
 
 const draft = byId("draft"), statusLine = byId("status"), fields = draft.elements;
 const key = "jeongganbo.review.v1";
+let photo = "";
+const photoStatus = byId("photoStatus");
+function attach(url) {
+  photo = url;
+  byId("attachment").hidden = !url;
+  if (url) {
+    byId("photo").src = url;
+    byId("savePhoto").href = url;
+  } else {
+    byId("photo").removeAttribute("src");
+    byId("savePhoto").removeAttribute("href");
+  }
+  photoStatus.textContent = "";
+}
+async function readPhoto(file) {
+  if (file.size > 32 * 1024 * 1024) throw Error("32MB 이하의 사진을 선택하세요.");
+  const url = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const scale = Math.min(1, 2560 / Math.max(image.naturalWidth, image.naturalHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "white";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const jpeg = canvas.toDataURL("image/jpeg", .92);
+    if (!jpeg.startsWith("data:image/jpeg;base64,")) throw Error();
+    return jpeg;
+  } finally { URL.revokeObjectURL(url); }
+}
+function busy(state) {
+  for (const id of ["camera", "gallery", "removePhoto", "file", "copy"]) byId(id).disabled = state;
+  draft.querySelector(".primary").disabled = state;
+}
+for (const id of ["camera", "gallery"]) {
+  byId(id).onchange = async event => {
+    const file = event.target.files[0];
+    if (!file) return;
+    event.target.value = "";
+    busy(true);
+    photoStatus.textContent = "사진을 준비하고 있습니다.";
+    try {
+      attach(await readPhoto(file));
+      remember();
+    } catch {
+      photoStatus.textContent = "사진을 열 수 없습니다. 32MB 이하의 JPEG 또는 PNG를 선택하세요.";
+    } finally { busy(false); }
+  };
+}
+byId("removePhoto").onclick = () => { attach(""); remember(); };
 const current = () => ({schema_version:1, status:"will_be_checked",
+  ...(photo ? {photo} : {}),
   title:fields.title.value, instrument:fields.instrument.value, text:fields.text.value});
 function restore(data) {
   if (data?.schema_version !== 1 || data.status !== "will_be_checked"
@@ -77,28 +132,36 @@ function restore(data) {
       || !Array.from(fields.instrument.options).some(o => o.value === data.instrument)) {
     throw Error("형식 오류");
   }
+  if (data.photo !== undefined && (typeof data.photo !== "string" ||
+      !/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+=*$/.test(data.photo))) {
+    throw Error("사진 형식 오류");
+  }
+  attach(data.photo || "");
   for (const name of ["title", "instrument", "text"]) fields[name].value = data[name];
 }
 function remember() {
-  byId("raw").value = serialize();
+  if (byId("export").open) byId("raw").value = serialize();
   fields.text.setCustomValidity("");
   try {
     localStorage.setItem(key, JSON.stringify(current()));
     statusLine.textContent = "임시 저장됨";
-  } catch { statusLine.textContent = "임시 저장 불가 · 파일로 저장하세요"; }
+  } catch {
+    try { localStorage.removeItem(key); } catch {}
+    statusLine.textContent = "임시 저장 공간 부족 · 창을 닫기 전에 JSON을 저장하세요";
+  }
 }
 try {
   const saved = localStorage.getItem(key);
   if (saved) { restore(JSON.parse(saved)); statusLine.textContent = "임시 메모 복원됨"; }
 } catch { statusLine.textContent = "임시 메모를 불러오지 못했습니다."; }
-draft.oninput = remember;
+draft.oninput = event => { if (event.target.type !== "file") remember(); };
 byId("file").onchange = async event => {
   const file = event.target.files[0];
   if (!file) return;
   event.target.value = "";
   try {
     const data = JSON.parse(await file.text());
-    if ((fields.text.value || fields.title.value) && !confirm("현재 메모를 파일 내용으로 바꿀까요?")) return;
+    if ((photo || fields.text.value || fields.title.value) && !confirm("현재 사진과 메모를 파일 내용으로 바꿀까요?")) return;
     restore(data);
     remember();
   } catch { statusLine.textContent = "이 화면에서 저장한 JSON 파일인지 확인하세요."; }
@@ -116,8 +179,8 @@ byId("copy").onclick = async () => {
 };
 draft.onsubmit = event => {
   event.preventDefault();
-  if (!fields.text.value.trim()) {
-    fields.text.setCustomValidity("메모를 입력하세요.");
+  if (!fields.text.value.trim() && !photo) {
+    fields.text.setCustomValidity("사진을 첨부하거나 메모를 입력하세요.");
     fields.text.reportValidity();
     return;
   }

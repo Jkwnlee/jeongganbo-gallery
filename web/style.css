@@ -65,5 +65,13 @@ body:has(dialog[open]){overflow:hidden}
 @media(max-width:680px){nav{gap:13px;font-size:14px;height:68px}.brand{font-size:17px;gap:6px}nav a[href="#library"]{display:none}.primary,dialog button{padding:8px 10px;font-size:14px}.hero svg{right:-40%;width:140%;opacity:.34}.intro{padding:36px 0}.intro p{font-size:15px}#grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.thumb{height:144px;padding:12px 10px 0}.card b,.card small{margin:0 10px}.card b{font-size:16px}.card small{font-size:12px;padding-right:26px}.card a{width:29px;height:29px;bottom:10px;right:6px}#filters button{padding:6px 13px}h2{font-size:21px}section{padding:32px 0}dialog .row{padding:10px;gap:4px}form .row{flex-wrap:wrap}#total{font-size:14px}}
 @media(max-width:370px){nav a[href="#about"]{display:none}}
 summary{cursor:pointer}#raw{display:block;width:100%;margin:12px 0;font:14px/1.5 monospace}
+.input form{min-width:0}
+.photo{min-width:0;margin:0 0 18px;border:1px solid var(--line);border-radius:12px;padding:14px}
+.photo legend{font-weight:600;padding:0 6px}
+.photo-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.photo-actions .open,.photo-actions a{margin:0;padding:9px 14px;border:1px solid var(--line);border-radius:8px;color:var(--green);text-decoration:none;background:#eff5f1}
+#photo{display:block;width:100%;max-height:360px;object-fit:contain;background:#f4f6f5;margin-bottom:12px}
+.photo .hint{margin:10px 0}
+#photoStatus{display:block;margin-top:6px}
 
 [hidden]{display:none!important}
