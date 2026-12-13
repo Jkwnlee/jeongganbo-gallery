@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>정간보 스튜디오 · 악보 서재</title>
+<link rel="stylesheet" href="web/style.css">
+<script defer src="web/catalog.js"></script>
+<script defer src="web/studio.js"></script>
+</head>
+<body>
+<header><nav class="wrap">
+<a class="brand" href="#"><span aria-hidden="true">井</span>정간보 스튜디오</a>
+<a href="#library">악보 서재</a><a href="#about">기능 소개</a><a href="#input" class="primary">메모 작성</a>
+</nav></header>
+<main>
+<div class="hero"><div class="wrap">
+<svg viewBox="0 0 820 320" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+<defs><pattern id="lines" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><path d="M0 0V5" stroke="#ebcf90" opacity=".45"/></pattern></defs>
+<circle cx="550" cy="135" r="83" fill="#e8bd76"/>
+<path fill="#386965" d="M0 320L250 240 353 164 385 177 450 121 525 186 583 166 654 203 770 90 820 121V320Z"/>
+<path fill="url(#lines)" d="M40 320L260 201 312 224 450 121 396 201 352 219 320 265Z M489 320L770 90 712 191 675 200Z"/>
+<path fill="#21504f" d="M0 320L249 284 412 201 456 213 560 156 590 170 689 113 820 217V320Z"/>
+<path fill="#103836" d="M50 320L261 278 315 290 476 230 550 250 725 166 820 186V320Z"/>
+<g fill="none" stroke="#efd399" opacity=".55"><path d="M170 320Q390 238 530 274T820 220M222 320Q390 247 530 282T820 232M270 320Q390 256 530 290T820 244M334 320Q390 265 530 298T820 256M410 320Q390 274 530 306T820 268"/></g>
+<path d="M350 81q10 -4 18 4q6 -11 17 -11 M398 58q8 -3 14 3q4 -8 13 -8" stroke="#f4d899" stroke-width="2" fill="none"/>
+</svg>
+<div class="intro"><small>JEONGGANBO STUDIO</small><h1>정간보 서재</h1>
+<p>단소와 소금으로 연주할 곡을 찾아보세요.<br>악보를 크게 펼쳐 보고 인쇄용 이미지로 저장할 수 있습니다.</p></div>
+</div></div>
+<section class="wrap" id="library">
+<div class="row"><h2>악보 모음 <span id="total" aria-live="polite"></span></h2>
+<label class="search"><svg viewBox="0 0 24 24" width="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="query" type="search" placeholder="곡명 검색" aria-label="곡명 검색"></label></div>
+<div id="filters" class="row"><button aria-pressed="true">전체</button><button>단소</button><button>소금</button><button>합주</button></div>
+<div id="grid"></div>
+</section>
+<section class="wrap" id="about"><h2>스튜디오 기능</h2>
+<div class="features"><article><h3>악보 열람과 인쇄</h3>정간은 맨 오른쪽 열부터 아래로 읽습니다. 곡을 선택하면 전체 악보를 확대하거나 300dpi PNG로 받을 수 있습니다.</article>
+<article><h3>독주와 합주</h3>데스크톱에서는 정간마다 음과 숨표를 편집하고, 여러 파트를 공통 가사에 맞춰 나란히 배치할 수 있습니다.</article>
+<article><h3>악보 초안 작성</h3>율명과 가사, 수정할 내용을 적어 파일로 저장하세요. 나중에 데스크톱에서 열어 채보할 때 참고할 수 있습니다.</article></div></section>
+<section class="wrap input" id="input">
+<div><h2>새 악보 메모</h2><p>정리되지 않은 생각도 그대로 적어 두세요.<br>줄바꿈과 공백을 유지해 저장합니다.</p>
+<p>파일을 데스크톱으로 옮긴 다음 이 화면에서 다시 열어 이어 쓸 수 있습니다.</p>
+<label class="open">저장한 JSON 열기<input type="file" id="file" accept=".json,application/json"></label></div>
+<form id="draft"><div class="row"><label>곡명<input name="title" maxlength="150" placeholder="제목 미정"></label><label>편성<select name="instrument"><option>미정</option><option>단소</option><option>소금</option><option>합주</option></select></label></div>
+<label>악보 작성용 텍스트<textarea required name="text" rows="7" placeholder="율명, 가사, 장단, 수정 요청 등을 자유롭게 입력하세요."></textarea></label>
+<div class="row"><output id="status" aria-live="polite"></output><button class="primary">will_be_checked.json 저장</button></div>
+<p class="hint">입력은 이 브라우저에만 임시 저장됩니다. 다른 기기에서 사용하려면 파일을 내려받으세요.</p>
+<details id="export"><summary>다운로드가 안 될 때 · JSON 직접 복사</summary>
+<textarea id="raw" readonly rows="8" aria-label="저장할 JSON"></textarea>
+<button type="button" id="copy">JSON 복사</button></details></form></section>
+</main>
+<footer class="wrap">정간보 스튜디오 <a href="#">맨 위로</a></footer>
+<dialog id="viewer" aria-labelledby="heading"><div class="row"><h2 id="heading"></h2><button id="close" aria-label="닫기">×</button></div>
+<div id="paper"><img id="score" alt=""></div>
+<div class="row"><div><button id="minus" aria-label="축소">−</button><button id="fit">맞춤</button><button id="plus" aria-label="확대">＋</button></div><a id="download" class="primary" download>PNG 다운로드</a></div></dialog>
+</body></html>
